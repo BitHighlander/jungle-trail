@@ -47,7 +47,7 @@ its pinned r170 import map.
 - [x] Native TSL terrain material
 - [ ] GPU-baked or pre-baked jungle surface textures
 - [x] Procedural plant geometry reused from the renderer-independent source builders
-- [x] Native WebGPU instancing for trees, palms, saplings, broadleaf, ferns and canopy patches
+- [x] Native WebGPU instancing for eleven source species, including canopy, litter and deadfall
 - [ ] Tile-bucketed vegetation and quality tiers
 - [ ] TSL canopy transmittance and sun shafts
 - [ ] Atmosphere, water and final reference-camera parity
@@ -64,5 +64,5 @@ demo shell.
 - `npm run typecheck`
 - `npm test` — deterministic ground, trail relief, geometry attributes, vegetation placement and trail clearance
 - `npm run build:webgpu`
-- Headless Chrome native-WebGPU smoke at 1280×720: 1,090 plant instances,
-  54 canopy trees, six reused source species, no page or console errors
+- Headless Chrome native-WebGPU smoke at 1280×720: 2,442 plant instances,
+  56 canopy trees, eleven reused source species, no page or console errors

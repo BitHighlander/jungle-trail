@@ -1,11 +1,33 @@
 import * as THREE from "three/webgpu";
+import {
+  attribute,
+  float,
+  mix,
+  mx_fractal_noise_float,
+  normalWorld,
+  positionWorld,
+  smoothstep,
+  uv,
+  vec3,
+} from "three/tsl";
 // This is the deliberate reuse seam: the upstream procedural mesh builders are
 // renderer-agnostic JavaScript and can feed WebGPU BufferGeometry unchanged.
 // @ts-expect-error The preserved upstream JavaScript has no TypeScript declarations.
-import { broadleaf, canopyPatch, fern, makeRng, palm, sapling, tree } from "../../src/world/plants.js";
+import { broadleaf, canopyPatch, fern, litterMat, log, makeRng, palm, rootRun, sapling, sprig, tree, tussock } from "../../src/world/plants.js";
 import { JungleGround } from "./ground";
 
-type SpeciesName = "tree" | "canopy" | "palm" | "sapling" | "broadleaf" | "fern";
+type SpeciesName =
+  | "tree"
+  | "canopy"
+  | "palm"
+  | "sapling"
+  | "broadleaf"
+  | "fern"
+  | "tussock"
+  | "sprig"
+  | "litterMat"
+  | "rootRun"
+  | "log";
 
 interface PlantGeometry {
   leaf: THREE.BufferGeometry | null;
@@ -112,6 +134,56 @@ const SPECIES: Readonly<Record<SpeciesName, SpeciesConfig>> = {
     factoryScale: 0.86,
     factory: fern as SpeciesFactory,
   },
+  tussock: {
+    count: 150,
+    variants: 4,
+    minTrail: 1.05,
+    maxTrail: 13,
+    minScale: 0.65,
+    maxScale: 1.32,
+    factoryScale: 0.88,
+    factory: tussock as SpeciesFactory,
+  },
+  sprig: {
+    count: 240,
+    variants: 3,
+    minTrail: 0.9,
+    maxTrail: 12,
+    minScale: 0.72,
+    maxScale: 1.5,
+    factoryScale: 1,
+    factory: sprig as SpeciesFactory,
+  },
+  litterMat: {
+    count: 900,
+    variants: 4,
+    minTrail: 1.0,
+    maxTrail: 15,
+    minScale: 0.72,
+    maxScale: 1.48,
+    factoryScale: 0.9,
+    factory: litterMat as SpeciesFactory,
+  },
+  rootRun: {
+    count: 38,
+    variants: 3,
+    minTrail: 0.25,
+    maxTrail: 2.0,
+    minScale: 0.7,
+    maxScale: 1.22,
+    factoryScale: 0.9,
+    factory: rootRun as SpeciesFactory,
+  },
+  log: {
+    count: 22,
+    variants: 3,
+    minTrail: 2.4,
+    maxTrail: 18,
+    minScale: 0.65,
+    maxScale: 1.12,
+    factoryScale: 0.82,
+    factory: log as SpeciesFactory,
+  },
 };
 
 const SPECIES_ORDER = Object.keys(SPECIES) as SpeciesName[];
@@ -170,24 +242,82 @@ export function createVegetationPlan(ground: JungleGround, seed = 7717): PlantPl
     }
   }
 
+  // Two close buttressed boles establish the scale of the corridor at first
+  // glance. Random scatter alone can leave the opening frame without a nearby
+  // trunk even though its average density is correct.
+  for (const [t, side, distance, scale, variant] of [
+    [0.028, -1, 5.2, 1.32, 1],
+    [0.052, 1, 6.1, 1.46, 2],
+  ] as const) {
+    ground.trail.pointAt(t, point);
+    ground.trail.pointAt(t + 0.002, ahead);
+    ground.trail.pointAt(t - 0.002, behind);
+    const tx = ahead.x - behind.x;
+    const tz = ahead.z - behind.z;
+    const invLength = 1 / Math.max(0.0001, Math.hypot(tx, tz));
+    const x = point.x - tz * invLength * distance * side;
+    const z = point.z + tx * invLength * distance * side;
+    placements.push({
+      species: "tree",
+      variant,
+      x,
+      y: ground.heightAt(x, z) - 0.08,
+      z,
+      yaw: rng() * Math.PI * 2,
+      scale,
+    });
+  }
+
   return placements;
 }
 
 function createLeafMaterial(): THREE.MeshStandardNodeMaterial {
-  return new THREE.MeshStandardNodeMaterial({
-    color: 0x477a36,
-    roughness: 0.84,
+  const material = new THREE.MeshStandardNodeMaterial({
+    roughness: 0.8,
     metalness: 0,
     side: THREE.DoubleSide,
   });
+  const world = positionWorld;
+  const leafUv = uv();
+  const macro = mx_fractal_noise_float(vec3(world.x, world.y, world.z).mul(0.34), 3, 2, 0.5)
+    .mul(0.5)
+    .add(0.5);
+  const tissue = mx_fractal_noise_float(vec3(leafUv.x, leafUv.y, float(23)).mul(17), 3, 2, 0.52)
+    .mul(0.5)
+    .add(0.5);
+  const dead = attribute("aDead", "float").clamp(0, 1);
+  const lightFacing = smoothstep(float(-0.35), float(0.72), normalWorld.y).mul(0.22);
+  const liveDark = vec3(0.025, 0.105, 0.018);
+  const liveLight = vec3(0.13, 0.32, 0.055);
+  const live = mix(liveDark, liveLight, macro.mul(0.65).add(tissue.mul(0.35)))
+    .mul(lightFacing.add(0.88));
+  const deadDark = vec3(0.07, 0.042, 0.018);
+  const deadLight = vec3(0.28, 0.14, 0.045);
+  const senescent = mix(deadDark, deadLight, tissue.mul(0.7).add(macro.mul(0.3)));
+  material.colorNode = mix(live, senescent, dead);
+  material.roughnessNode = mix(float(0.68), float(0.93), tissue.mul(0.55).add(dead.mul(0.3)));
+  return material;
 }
 
 function createWoodMaterial(): THREE.MeshStandardNodeMaterial {
-  return new THREE.MeshStandardNodeMaterial({
-    color: 0x493523,
-    roughness: 0.94,
+  const material = new THREE.MeshStandardNodeMaterial({
+    roughness: 0.9,
     metalness: 0,
   });
+  const world = positionWorld;
+  const bark = mx_fractal_noise_float(vec3(world.x.mul(2.2), world.y.mul(0.42), world.z.mul(2.2)), 4, 2, 0.52)
+    .mul(0.5)
+    .add(0.5);
+  const surface = attribute("aSurf", "vec2");
+  const occlusion = surface.x.clamp(0.22, 1);
+  const moss = surface.y.clamp(0, 1);
+  const exposed = surface.y.negate().clamp(0, 1);
+  const barkColor = mix(vec3(0.055, 0.032, 0.018), vec3(0.24, 0.145, 0.075), bark);
+  const mossColor = mix(vec3(0.035, 0.075, 0.015), vec3(0.12, 0.20, 0.035), bark);
+  const woodColor = mix(vec3(0.20, 0.12, 0.055), vec3(0.38, 0.25, 0.12), bark);
+  material.colorNode = mix(mix(barkColor, mossColor, moss), woodColor, exposed).mul(occlusion);
+  material.roughnessNode = mix(float(0.78), float(0.98), moss.mul(0.65).add(bark.mul(0.2)));
+  return material;
 }
 
 /**
@@ -244,9 +374,14 @@ export class JungleVegetation {
             mesh.setMatrixAt(index, matrix);
 
             const hue = ((variant * 0.037 + index * 0.011) % 0.11) - 0.055;
+            const isLitter = species === "litterMat" || species === "log";
             const color = part === "leaf"
-              ? new THREE.Color().setHSL(0.285 + hue, 0.43, 0.25 + (index % 5) * 0.015)
-              : new THREE.Color().setHSL(0.085 + hue * 0.2, 0.33, 0.2 + (index % 4) * 0.012);
+              ? new THREE.Color().setHSL(
+                isLitter ? 0.13 + hue * 0.25 : 0.285 + hue,
+                isLitter ? 0.22 : 0.18,
+                0.72 + (index % 5) * 0.025,
+              )
+              : new THREE.Color().setHSL(0.085 + hue * 0.2, 0.14, 0.72 + (index % 4) * 0.02);
             mesh.setColorAt(index, color);
           });
           mesh.instanceMatrix.needsUpdate = true;

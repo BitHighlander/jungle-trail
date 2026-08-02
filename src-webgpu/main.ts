@@ -15,14 +15,14 @@ async function main(): Promise<void> {
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.1;
+  renderer.toneMappingExposure = 1.22;
   renderer.shadowMap.enabled = true;
   host.appendChild(renderer.domElement);
   await renderer.init();
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x14261b);
-  scene.fog = new THREE.FogExp2(0x1c2d20, 0.016);
+  scene.fog = new THREE.FogExp2(0x263729, 0.0165);
 
   const ground = new JungleGround();
   const camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.08, 900);
@@ -45,7 +45,7 @@ async function main(): Promise<void> {
   const vegetation = new JungleVegetation(ground);
   scene.add(vegetation.root);
 
-  const sun = new THREE.DirectionalLight(0xffe3ad, 2.45);
+  const sun = new THREE.DirectionalLight(0xffe3ad, 1.95);
   sun.position.set(-45, 90, 35);
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
@@ -56,7 +56,8 @@ async function main(): Promise<void> {
   sun.shadow.camera.top = 70;
   sun.shadow.camera.bottom = -70;
   scene.add(sun, sun.target);
-  scene.add(new THREE.HemisphereLight(0x9db397, 0x51422f, 1.55));
+  scene.add(new THREE.HemisphereLight(0x9fb5a3, 0x67533b, 1.82));
+  scene.add(new THREE.AmbientLight(0x718a73, 0.34));
 
   await renderer.compileAsync(scene, camera);
   status.textContent = `Native WebGPU jungle · ${vegetation.stats.instances.toLocaleString()} plants · ${vegetation.stats.trees} canopy trees · ${vegetation.stats.species} source species · ${(performance.now() - started).toFixed(0)} ms build`;

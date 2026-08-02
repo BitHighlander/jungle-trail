@@ -9,9 +9,12 @@ describe("WebGPU vegetation placement", () => {
     const b = createVegetationPlan(ground, 7717);
 
     expect(a).toEqual(b);
-    expect(a).toHaveLength(1_090);
+    expect(a).toHaveLength(2_442);
     expect(new Set(a.map((placement) => placement.species))).toEqual(
-      new Set(["tree", "canopy", "palm", "sapling", "broadleaf", "fern"]),
+      new Set([
+        "tree", "canopy", "palm", "sapling", "broadleaf", "fern",
+        "tussock", "sprig", "litterMat", "rootRun", "log",
+      ]),
     );
   });
 
@@ -20,7 +23,7 @@ describe("WebGPU vegetation placement", () => {
     const placements = createVegetationPlan(ground, 7717);
 
     for (const placement of placements) {
-      if (placement.species === "canopy") continue;
+      if (placement.species === "canopy" || placement.species === "rootRun") continue;
       const distance = ground.trail.nearest(placement.x, placement.z).dist;
       expect(distance).toBeGreaterThan(placement.species === "tree" ? 3.5 : 0.72);
     }
