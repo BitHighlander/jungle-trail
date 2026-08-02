@@ -9,6 +9,22 @@ are computed at load time.
 
 Live: **https://starknightt.github.io/jungle-trail/**
 
+## WebGPU port
+
+This fork carries a side-by-side TypeScript/WebGPU port on a dedicated work
+branch while preserving the original WebGL source as its visual reference.
+
+```sh
+npm install
+npm run dev
+```
+
+Open `http://localhost:5173/webgpu.html`. The first vertical slice includes the
+authored trail, deterministic CPU terrain, indexed geometry and a native TSL
+terrain material. Run `npm run serve` separately when comparing against the
+unchanged WebGL reference. See [docs/WEBGPU_PORT.md](docs/WEBGPU_PORT.md) for the
+architecture, constraints and milestones.
+
 ![Trailhead under closed canopy](media/01-trailhead.jpg)
 
 ## Running it locally

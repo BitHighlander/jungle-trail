@@ -5,10 +5,22 @@
   "type": "module",
   "description": "First-person jungle trail. Procedural everything, zero external assets.",
   "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build:webgpu": "vite build",
     "serve": "node tools/serve.mjs",
-    "shoot": "node tools/shoot.mjs"
+    "shoot": "node tools/shoot.mjs",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "three": "0.184.0"
   },
   "devDependencies": {
-    "playwright": "^1.62.0"
+    "@types/node": "^24.10.1",
+    "@types/three": "~0.181.0",
+    "playwright": "^1.62.0",
+    "typescript": "^5.6.3",
+    "vite": "^6.0.1",
+    "vitest": "^3.2.4"
   }
 }

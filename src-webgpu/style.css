@@ -1,0 +1,36 @@
+:root {
+  color-scheme: dark;
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+}
+
+html, body, #app {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: #07100a;
+}
+
+canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+#status, #help {
+  position: fixed;
+  z-index: 2;
+  left: 18px;
+  padding: 8px 11px;
+  border: 1px solid rgb(167 192 142 / 20%);
+  border-radius: 5px;
+  color: #c4d3b6;
+  background: rgb(5 12 7 / 76%);
+  backdrop-filter: blur(8px);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+}
+
+#status { top: 18px; }
+#help { bottom: 18px; }
+#help a { color: #d7e7bd; }
