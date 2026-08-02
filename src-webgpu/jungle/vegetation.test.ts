@@ -9,11 +9,12 @@ describe("WebGPU vegetation placement", () => {
     const b = createVegetationPlan(ground, 7717);
 
     expect(a).toEqual(b);
-    expect(a).toHaveLength(2_442);
+    expect(a).toHaveLength(10_797);
     expect(new Set(a.map((placement) => placement.species))).toEqual(
       new Set([
-        "tree", "canopy", "palm", "sapling", "broadleaf", "fern",
-        "tussock", "sprig", "litterMat", "rootRun", "log",
+        "tree", "canopy", "subcanopy", "palm", "sapling", "broadleaf",
+        "fern", "tussock", "sprig", "litterMat", "rootRun", "log",
+        "thicket", "vine", "deadVine",
       ]),
     );
   });

@@ -60,7 +60,7 @@ async function main(): Promise<void> {
   scene.add(new THREE.AmbientLight(0x718a73, 0.34));
 
   await renderer.compileAsync(scene, camera);
-  status.textContent = `Native WebGPU jungle · ${vegetation.stats.instances.toLocaleString()} plants · ${vegetation.stats.trees} canopy trees · ${vegetation.stats.species} source species · ${(performance.now() - started).toFixed(0)} ms build`;
+  status.textContent = `Native WebGPU jungle · ${vegetation.stats.instances.toLocaleString()} plants · ${vegetation.stats.trees} canopy trees · ${vegetation.stats.species} source species · ${vegetation.stats.batches} culled batches · ${(performance.now() - started).toFixed(0)} ms build`;
 
   window.addEventListener("resize", () => {
     camera.aspect = window.innerWidth / window.innerHeight;

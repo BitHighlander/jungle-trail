@@ -47,8 +47,9 @@ its pinned r170 import map.
 - [x] Native TSL terrain material
 - [ ] GPU-baked or pre-baked jungle surface textures
 - [x] Procedural plant geometry reused from the renderer-independent source builders
-- [x] Native WebGPU instancing for eleven source species, including canopy, litter and deadfall
-- [ ] Tile-bucketed vegetation and quality tiers
+- [x] Native WebGPU instancing for fifteen source species, including canopy, litter, vines and deadfall
+- [x] Tile-bucketed vegetation with per-batch frustum and shadow-distance culling
+- [ ] Vegetation quality tiers and distance LOD switching
 - [ ] TSL canopy transmittance and sun shafts
 - [ ] Atmosphere, water and final reference-camera parity
 
@@ -64,5 +65,8 @@ demo shell.
 - `npm run typecheck`
 - `npm test` — deterministic ground, trail relief, geometry attributes, vegetation placement and trail clearance
 - `npm run build:webgpu`
-- Headless Chrome native-WebGPU smoke at 1280×720: 2,442 plant instances,
-  56 canopy trees, eleven reused source species, no page or console errors
+- Headless Chrome native-WebGPU smoke at 1280×720: 10,797 plant instances,
+  102 canopy trees and 1,465 spatial batches across fifteen reused source
+  species; 16.6 ms median / 17.5 ms p95 presentation interval, with no page
+  or console errors. The 11.6-second headless cold build is the next explicit
+  optimization target.

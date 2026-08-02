@@ -21,9 +21,9 @@ npm run dev
 
 Open `http://localhost:5173/webgpu.html`. The current vertical slice includes
 the authored trail, deterministic CPU terrain, a native TSL terrain material,
-and 2,442 instanced plants across eleven procedural source species. The original
+and 10,797 instanced plants across fifteen procedural source species. The original
 renderer-independent plant builders are reused directly; their materials,
-placement seam, and presentation layer are native WebGPU. Run `npm run serve`
+placement seam, tile culling, and presentation layer are native WebGPU. Run `npm run serve`
 separately when comparing against the unchanged WebGL reference. See
 [docs/WEBGPU_PORT.md](docs/WEBGPU_PORT.md) for the architecture, constraints and
 milestones.
