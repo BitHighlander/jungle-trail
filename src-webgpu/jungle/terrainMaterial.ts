@@ -24,9 +24,9 @@ export function createJungleTerrainMaterial(): THREE.MeshStandardNodeMaterial {
   const hollow = attribute("hollow", "float").clamp(0, 1);
   const slope = smoothstep(float(0.45), float(0.82), normalWorld.y).oneMinus();
 
-  const dirt = mix(vec3(0.085, 0.062, 0.038), vec3(0.19, 0.13, 0.075), macro);
-  const litter = mix(vec3(0.055, 0.075, 0.025), vec3(0.16, 0.19, 0.055), fine);
-  const rock = mix(vec3(0.075, 0.08, 0.062), vec3(0.17, 0.18, 0.135), macro);
+  const dirt = mix(vec3(0.055, 0.038, 0.022), vec3(0.135, 0.085, 0.043), macro);
+  const litter = mix(vec3(0.025, 0.038, 0.014), vec3(0.085, 0.105, 0.032), fine);
+  const rock = mix(vec3(0.052, 0.057, 0.046), vec3(0.12, 0.125, 0.095), macro);
   const forestFloor = mix(litter, dirt.mul(0.72), hollow.mul(0.72));
   const ground = mix(forestFloor, rock, slope.mul(0.72));
   material.colorNode = mix(ground, dirt.mul(1.18), trailWeight);

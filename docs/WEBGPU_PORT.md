@@ -46,7 +46,8 @@ its pinned r170 import map.
 - [x] Deterministic trail and terrain geometry
 - [x] Native TSL terrain material
 - [ ] GPU-baked or pre-baked jungle surface textures
-- [ ] Procedural plant geometry
+- [x] Procedural plant geometry reused from the renderer-independent source builders
+- [x] Native WebGPU instancing for trees, palms, saplings, broadleaf, ferns and canopy patches
 - [ ] Tile-bucketed vegetation and quality tiers
 - [ ] TSL canopy transmittance and sun shafts
 - [ ] Atmosphere, water and final reference-camera parity
@@ -61,7 +62,7 @@ demo shell.
 ## Current validation
 
 - `npm run typecheck`
-- `npm test` — deterministic ground, trail relief and geometry attributes
+- `npm test` — deterministic ground, trail relief, geometry attributes, vegetation placement and trail clearance
 - `npm run build:webgpu`
-- Headless Chrome native-WebGPU smoke at 1280×720: 89,233 vertices, 177,120
-  triangles, no page or console errors
+- Headless Chrome native-WebGPU smoke at 1280×720: 1,090 plant instances,
+  54 canopy trees, six reused source species, no page or console errors

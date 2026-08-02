@@ -4,6 +4,7 @@ import "./style.css";
 import { JungleGround } from "./jungle/ground";
 import { buildJungleTerrain } from "./jungle/terrain";
 import { createJungleTerrainMaterial } from "./jungle/terrainMaterial";
+import { JungleVegetation } from "./jungle/vegetation";
 
 async function main(): Promise<void> {
   const host = document.getElementById("app");
@@ -20,13 +21,13 @@ async function main(): Promise<void> {
   await renderer.init();
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x28382c);
-  scene.fog = new THREE.FogExp2(0x28382c, 0.012);
+  scene.background = new THREE.Color(0x14261b);
+  scene.fog = new THREE.FogExp2(0x1c2d20, 0.016);
 
   const ground = new JungleGround();
   const camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.08, 900);
   const eye = ground.trail.pointAt(0.01);
-  const look = ground.trail.pointAt(0.12);
+  const look = ground.trail.pointAt(0.075);
   camera.position.set(eye.x, ground.heightAt(eye.x, eye.z) + 1.75, eye.z);
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.target.set(look.x, ground.heightAt(look.x, look.z) + 1.25, look.z);
@@ -41,7 +42,10 @@ async function main(): Promise<void> {
   mesh.castShadow = true;
   scene.add(mesh);
 
-  const sun = new THREE.DirectionalLight(0xffe3ad, 3.1);
+  const vegetation = new JungleVegetation(ground);
+  scene.add(vegetation.root);
+
+  const sun = new THREE.DirectionalLight(0xffe3ad, 2.45);
   sun.position.set(-45, 90, 35);
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
@@ -52,10 +56,10 @@ async function main(): Promise<void> {
   sun.shadow.camera.top = 70;
   sun.shadow.camera.bottom = -70;
   scene.add(sun, sun.target);
-  scene.add(new THREE.HemisphereLight(0x91a88d, 0x3b2f22, 0.9));
+  scene.add(new THREE.HemisphereLight(0x9db397, 0x51422f, 1.55));
 
   await renderer.compileAsync(scene, camera);
-  status.textContent = `WebGPU terrain slice · ${terrain.vertices.toLocaleString()} vertices · ${terrain.triangles.toLocaleString()} triangles · ${(performance.now() - started).toFixed(0)} ms build`;
+  status.textContent = `Native WebGPU jungle · ${vegetation.stats.instances.toLocaleString()} plants · ${vegetation.stats.trees} canopy trees · ${vegetation.stats.species} source species · ${(performance.now() - started).toFixed(0)} ms build`;
 
   window.addEventListener("resize", () => {
     camera.aspect = window.innerWidth / window.innerHeight;
