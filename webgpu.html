@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="icon" href="data:,">
+  <title>Jungle Trail — WebGPU Port</title>
+</head>
+<body>
+  <div id="app"></div>
+  <div id="status">initialising WebGPU terrain…</div>
+  <div id="lab-tools">
+    <label for="biome-select">biome</label>
+    <select id="biome-select">
+      <option value="jungle">Jungle Trail</option>
+      <option value="lost-cave">Lost Cave Asset Atlas (local DQ)</option>
+    </select>
+  </div>
+  <div id="help">WASD move · shift sprint · space jump · drag look · wheel first/third person · <a href="/">WebGL reference</a></div>
+  <script type="module" src="/src-webgpu/main.ts"></script>
+</body>
+</html>
