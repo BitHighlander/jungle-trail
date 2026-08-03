@@ -1,13 +1,20 @@
 import * as THREE from "three/webgpu";
 import {
+  abs,
   attribute,
+  cos,
   float,
   mix,
   mx_fractal_noise_float,
   normalWorld,
+  positionLocal,
   positionWorld,
+  sin,
   smoothstep,
+  time,
+  uniform,
   uv,
+  vec2,
   vec3,
 } from "three/tsl";
 // This is the deliberate reuse seam: the upstream procedural mesh builders are
@@ -75,6 +82,19 @@ export interface JungleVegetationStats {
   species: number;
   sourceVertices: number;
   batches: number;
+}
+
+export interface JungleWindState {
+  enabled: boolean;
+  weatherWindSpeed: number;
+  strength: number;
+  speed: number;
+}
+
+interface JungleWindNodes {
+  strength: THREE.UniformNode<number>;
+  speed: THREE.UniformNode<number>;
+  angle: THREE.UniformNode<number>;
 }
 
 const SPECIES: Readonly<Record<SpeciesName, SpeciesConfig>> = {
@@ -329,7 +349,32 @@ export function createVegetationPlan(ground: JungleGround, seed = 7717): PlantPl
   return placements;
 }
 
-function createLeafMaterial(): THREE.MeshStandardNodeMaterial {
+function applyWind(
+  material: THREE.MeshStandardNodeMaterial,
+  wind: JungleWindNodes,
+): void {
+  const p = positionLocal;
+  const flex = attribute("aFlex", "float").clamp(0, 1);
+  const phase = p.x.mul(0.24).add(p.z.mul(0.31));
+  const clock = time.mul(wind.speed.div(2));
+  const gustPhase = clock.mul(0.21).sub(p.x.mul(0.03)).sub(p.z.mul(0.024));
+  const gust = sin(gustPhase).mul(0.5).add(0.5).pow(2);
+  const sway = sin(clock.mul(0.95).add(phase)).mul(0.6)
+    .add(sin(clock.mul(2.13).add(phase.mul(1.7))).mul(0.26))
+    .add(sin(clock.mul(4.6).add(phase.mul(3.1))).mul(0.11));
+  const amplitude = flex.pow(2).mul(wind.strength).mul(gust.mul(0.9).add(0.22));
+  const angle = wind.angle.mul(Math.PI / 180);
+  const direction = vec2(cos(angle), sin(angle));
+  const horizontal = sway.mul(amplitude);
+  const shortening = abs(sway).mul(amplitude).mul(0.3);
+  material.positionNode = p.add(vec3(
+    direction.x.mul(horizontal),
+    shortening.negate(),
+    direction.y.mul(horizontal),
+  ));
+}
+
+function createLeafMaterial(wind: JungleWindNodes): THREE.MeshStandardNodeMaterial {
   const material = new THREE.MeshStandardNodeMaterial({
     roughness: 0.8,
     metalness: 0,
@@ -354,10 +399,11 @@ function createLeafMaterial(): THREE.MeshStandardNodeMaterial {
   const senescent = mix(deadDark, deadLight, tissue.mul(0.7).add(macro.mul(0.3)));
   material.colorNode = mix(live, senescent, dead);
   material.roughnessNode = mix(float(0.68), float(0.93), tissue.mul(0.55).add(dead.mul(0.3)));
+  applyWind(material, wind);
   return material;
 }
 
-function createWoodMaterial(): THREE.MeshStandardNodeMaterial {
+function createWoodMaterial(wind: JungleWindNodes): THREE.MeshStandardNodeMaterial {
   const material = new THREE.MeshStandardNodeMaterial({
     roughness: 0.9,
     metalness: 0,
@@ -375,6 +421,7 @@ function createWoodMaterial(): THREE.MeshStandardNodeMaterial {
   const woodColor = mix(vec3(0.20, 0.12, 0.055), vec3(0.38, 0.25, 0.12), bark);
   material.colorNode = mix(mix(barkColor, mossColor, moss), woodColor, exposed).mul(occlusion);
   material.roughnessNode = mix(float(0.78), float(0.98), moss.mul(0.65).add(bark.mul(0.2)));
+  applyWind(material, wind);
   return material;
 }
 
@@ -385,12 +432,25 @@ function createWoodMaterial(): THREE.MeshStandardNodeMaterial {
 export class JungleVegetation {
   readonly root = new THREE.Group();
   readonly stats: JungleVegetationStats;
+  readonly wind: JungleWindState;
+  private readonly windNodes: JungleWindNodes;
 
-  constructor(ground: JungleGround, seed = 7717) {
+  constructor(ground: JungleGround, seed = 7717, windEnabled = true) {
     this.root.name = "webgpu-jungle-vegetation";
     const placements = createVegetationPlan(ground, seed);
-    const leafMaterial = createLeafMaterial();
-    const woodMaterial = createWoodMaterial();
+    this.wind = {
+      enabled: windEnabled,
+      weatherWindSpeed: 24,
+      strength: windEnabled ? 0.25 : 0,
+      speed: 2,
+    };
+    this.windNodes = {
+      strength: uniform(this.wind.strength),
+      speed: uniform(this.wind.speed),
+      angle: uniform(38),
+    };
+    const leafMaterial = createLeafMaterial(this.windNodes);
+    const woodMaterial = createWoodMaterial(this.windNodes);
     const position = new THREE.Vector3();
     const quaternion = new THREE.Quaternion();
     const size = new THREE.Vector3();
@@ -493,5 +553,29 @@ export class JungleVegetation {
       sourceVertices,
       batches,
     };
+  }
+
+  /**
+   * DQ weather-to-grass response adapted to all flexible jungle geometry.
+   * Weather wind speed is normalized to a calm..storm gust, then eased into
+   * shader uniforms so a weather transition never snaps the canopy.
+   */
+  update(deltaSeconds: number): void {
+    const gust = Math.min(1, Math.max(0, (this.wind.weatherWindSpeed - 14) / 26));
+    const targetStrength = this.wind.enabled ? 0.08 + gust * 0.62 : 0;
+    const targetSpeed = 1.5 + gust * 3;
+    const ease = Math.min(1, deltaSeconds * 0.4);
+    this.wind.strength += (targetStrength - this.wind.strength) * ease;
+    this.wind.speed += (targetSpeed - this.wind.speed) * ease;
+    this.windNodes.strength.value = this.wind.strength;
+    this.windNodes.speed.value = this.wind.speed;
+  }
+
+  setWeatherWindSpeed(metersPerSecond: number): void {
+    this.wind.weatherWindSpeed = Math.max(0, metersPerSecond);
+  }
+
+  setWindEnabled(enabled: boolean): void {
+    this.wind.enabled = enabled;
   }
 }

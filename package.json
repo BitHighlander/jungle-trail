@@ -6,6 +6,7 @@
   "description": "First-person jungle trail. Procedural everything, zero external assets.",
   "scripts": {
     "dev": "vite --host 0.0.0.0",
+    "bench:webgpu": "node tools/benchmark-webgpu.mjs",
     "build:webgpu": "vite build",
     "serve": "node tools/serve.mjs",
     "shoot": "node tools/shoot.mjs",

@@ -9,7 +9,14 @@
 <body>
   <div id="app"></div>
   <div id="status">initialising WebGPU terrain…</div>
-  <div id="help">drag to orbit · wheel to zoom · <a href="/">open WebGL reference</a></div>
+  <div id="lab-tools">
+    <label for="biome-select">biome</label>
+    <select id="biome-select">
+      <option value="jungle">Jungle Trail</option>
+      <option value="lost-cave">Lost Cave Asset Atlas (local DQ)</option>
+    </select>
+  </div>
+  <div id="help">WASD move · shift sprint · space jump · drag look · wheel first/third person · <a href="/">WebGL reference</a></div>
   <script type="module" src="/src-webgpu/main.ts"></script>
 </body>
 </html>

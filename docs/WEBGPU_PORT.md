@@ -51,6 +51,10 @@ its pinned r170 import map.
 - [x] Tile-bucketed vegetation with per-batch frustum and shadow-distance culling
 - [ ] Vegetation quality tiers and distance LOD switching
 - [ ] TSL canopy transmittance and sun shafts
+- [x] DQ-compatible TSL weather wind across flexible plant geometry
+- [x] DQ post-processing chain and adaptive quality governor
+- [x] DQ-style playable movement and terrain camera spring arm
+- [x] Biome registry with local-only DQ Lost Cave asset mount
 - [ ] Atmosphere, water and final reference-camera parity
 
 ## First integration seam
@@ -65,8 +69,8 @@ demo shell.
 - `npm run typecheck`
 - `npm test` — deterministic ground, trail relief, geometry attributes, vegetation placement and trail clearance
 - `npm run build:webgpu`
-- Headless Chrome native-WebGPU smoke at 1280×720: 10,797 plant instances,
-  102 canopy trees and 1,465 spatial batches across fifteen reused source
-  species; 16.6 ms median / 17.5 ms p95 presentation interval, with no page
-  or console errors. The 11.6-second headless cold build is the next explicit
-  optimization target.
+- `npm run bench:webgpu` — repeatable baseline, wind-only, post-only and
+  integrated resolution sweeps with WebGPU timestamps and renderer memory.
+- Headless Chrome native-WebGPU smoke: 10,797 plant instances, 102 canopy trees
+  and 1,465 spatial batches across fifteen reused source species, with no page
+  or console errors. See [PERFORMANCE_BASELINE.md](./PERFORMANCE_BASELINE.md).

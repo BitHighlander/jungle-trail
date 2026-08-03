@@ -17,7 +17,7 @@ canvas {
   height: 100%;
 }
 
-#status, #help {
+#status, #help, #lab-tools {
   position: fixed;
   z-index: 2;
   left: 18px;
@@ -34,3 +34,26 @@ canvas {
 #status { top: 18px; }
 #help { bottom: 18px; }
 #help a { color: #d7e7bd; }
+
+#lab-tools {
+  top: 18px;
+  right: 18px;
+  left: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+#lab-tools label {
+  color: #8fa184;
+  text-transform: uppercase;
+  font-size: 10px;
+}
+
+#biome-select {
+  color: #d7e7bd;
+  border: 1px solid rgb(167 192 142 / 22%);
+  border-radius: 4px;
+  background: #0a120c;
+  padding: 4px 7px;
+}
